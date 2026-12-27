@@ -1,0 +1,10 @@
+[package]
+name = "evoli-icone"
+description = "Rend assets/icone.svg en PNG et en .icns (outil de build)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+resvg = "0.45"

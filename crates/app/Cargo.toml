@@ -1,0 +1,31 @@
+[package]
+name = "evoli"
+description = "Evoli — suivi de patrimoine personnel (interface egui)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+xml-rs = "0.8"
+crc32fast = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+evoli-core = { path = "../core" }
+evoli-store = { path = "../store" }
+egui = { workspace = true }
+eframe = { workspace = true, features = ["persistence"] }
+image = { version = "0.25", default-features = false, features = ["png"] }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+winit = "0.30"
+
+[dev-dependencies]
+egui_kittest = "0.37"
+
+[build-dependencies]
+cc = "1"
+
+[features]
+demo-only = []

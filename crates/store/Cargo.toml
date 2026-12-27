@@ -1,0 +1,14 @@
+[package]
+name = "evoli-store"
+description = "Stockage SQLite d'Evoli (un fichier, sauvegardes datées)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+evoli-core = { path = "../core" }
+rusqlite = { version = "0.43", features = ["bundled","serialize"] }

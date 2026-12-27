@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <!-- Icône originale d'Evoli : renardeau stylisé, queue en courbe ascendante. -->
+  <defs>
+    <linearGradient id="fond" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3F8A82"/>
+      <stop offset="1" stop-color="#1F4E4A"/>
+    </linearGradient>
+    <radialGradient id="tete" cx="0.45" cy="0.35" r="0.75">
+      <stop offset="0" stop-color="#D9A066"/>
+      <stop offset="1" stop-color="#B87638"/>
+    </radialGradient>
+    <linearGradient id="queue" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#B87638"/>
+      <stop offset="1" stop-color="#D39557"/>
+    </linearGradient>
+    <filter id="ombre" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#000" flood-opacity="0.28"/>
+    </filter>
+    <clipPath id="carre"><rect x="100" y="100" width="824" height="824" rx="185"/></clipPath>
+  </defs>
+
+  <rect x="100" y="108" width="824" height="824" rx="185" fill="#000" opacity="0.18"/>
+  <rect x="100" y="100" width="824" height="824" rx="185" fill="url(#fond)"/>
+
+  <g clip-path="url(#carre)" filter="url(#ombre)">
+    <!-- Queue : une courbe qui monte, bout crème -->
+    <path d="M560 860 C 720 860, 850 720, 840 520 C 835 420, 800 330, 770 260
+             C 760 340, 730 400, 690 430 C 735 520, 720 640, 640 700 C 610 720, 570 735, 540 740 Z"
+          fill="url(#queue)"/>
+    <path d="M770 260 C 760 340, 730 400, 690 430 C 712 470, 724 505, 728 540
+             C 760 520, 790 500, 812 470 C 780 470, 772 455, 790 430 C 812 400, 830 370, 836 330
+             C 805 350, 790 345, 800 318 C 790 300, 780 280, 770 260 Z" fill="#F6E7CC"/>
+
+    <!-- Corps et pattes -->
+    <ellipse cx="500" cy="800" rx="165" ry="120" fill="#C17F42"/>
+    <ellipse cx="440" cy="900" rx="52" ry="34" fill="#C98A4D"/>
+    <ellipse cx="562" cy="900" rx="52" ry="34" fill="#C98A4D"/>
+
+    <!-- Oreilles -->
+    <path d="M352 430 L 214 140 Q 330 200 452 352 Z" fill="#C17F42"/>
+    <path d="M360 400 L 252 196 Q 330 245 420 352 Z" fill="#F3D9C0"/>
+    <path d="M252 196 L 228 150 Q 262 170 286 212 Z" fill="#4E2C18"/>
+    <path d="M672 430 L 810 140 Q 694 200 572 352 Z" fill="#C17F42"/>
+    <path d="M664 400 L 772 196 Q 694 245 604 352 Z" fill="#F3D9C0"/>
+    <path d="M772 196 L 796 150 Q 762 170 738 212 Z" fill="#4E2C18"/>
+
+    <!-- Collerette douce en festons -->
+    <g fill="#F6E7CC">
+      <ellipse cx="512" cy="712" rx="190" ry="58"/>
+      <circle cx="356" cy="728" r="44"/><circle cx="420" cy="756" r="46"/>
+      <circle cx="488" cy="770" r="48"/><circle cx="536" cy="770" r="48"/>
+      <circle cx="604" cy="756" r="46"/><circle cx="668" cy="728" r="44"/>
+    </g>
+
+    <!-- Tête -->
+    <ellipse cx="512" cy="525" rx="214" ry="188" fill="url(#tete)"/>
+
+    <!-- Visage -->
+    <ellipse cx="428" cy="530" rx="36" ry="46" fill="#33190C"/>
+    <ellipse cx="596" cy="530" rx="36" ry="46" fill="#33190C"/>
+    <circle cx="441" cy="510" r="12" fill="#FFFFFF"/>
+    <circle cx="609" cy="510" r="12" fill="#FFFFFF"/>
+    <circle cx="418" cy="551" r="5" fill="#FFFFFF" opacity="0.7"/>
+    <circle cx="586" cy="551" r="5" fill="#FFFFFF" opacity="0.7"/>
+    <ellipse cx="388" cy="596" rx="28" ry="14" fill="#E8826E" opacity="0.35"/>
+    <ellipse cx="636" cy="596" rx="28" ry="14" fill="#E8826E" opacity="0.35"/>
+    <ellipse cx="512" cy="600" rx="62" ry="44" fill="#F3D9C0" opacity="0.9"/>
+    <ellipse cx="512" cy="586" rx="11" ry="8" fill="#33190C"/>
+    <path d="M484 606 Q 498 624 512 608 Q 526 624 540 606" fill="none" stroke="#33190C" stroke-width="7" stroke-linecap="round"/>
+  </g>
+</svg>

@@ -1,0 +1,18 @@
+[workspace]
+resolver = "2"
+members = ["crates/core", "crates/store", "crates/app", "crates/icone"]
+
+[workspace.package]
+edition = "2021"
+version = "0.2.0"
+license = "PolyForm-Noncommercial-1.0.0"
+publish = false
+
+[workspace.dependencies]
+egui = "0.37"
+eframe = "0.37"
+
+[profile.release]
+opt-level = 3
+# rust-objcopy plante sur cette toolchain : on laisse cargo sans strip, macOS strip le fait.
+strip = "none"

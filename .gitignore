@@ -1,0 +1,11 @@
+target/
+.DS_Store
+.env
+# Bases personnelles et sauvegardes : jamais dans le dépôt
+data/
+*.db
+*.db-*
+*.db.*.tmp
+*.sqlite
+*.xlsx
+.evoli.lock

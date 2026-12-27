@@ -41,6 +41,12 @@ open target/Evoli.app
 
 There is a [user guide in French](docs/guide.md).
 
+### Use your own companion images
+
+Create `assets/perso/` and add any of these PNG files: `voltali`, `aquali`, `phyllali`, `pyroli`, `noctali`, `givrali`, `mentali`, `nymphali`. An optional `icone.svg` replaces the app icon. Any missing image falls back to the built-in drawing.
+
+Git ignores this folder, and the demo build and screenshots leave it out. Do not share an `Evoli.app` built with images you have no right to distribute.
+
 ## How it works
 
 | Crate | Role |

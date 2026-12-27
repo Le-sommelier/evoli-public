@@ -17,6 +17,13 @@ case "${1:-}" in
   "") ;;
   *) echo "Usage : $0 [--demo]" >&2; exit 2 ;;
 esac
+# Images personnelles : seulement dans Evoli.app, jamais dans la démo distribuée.
+PERSO=""
+if [ "$EXE" = Evoli ] && [ -d assets/perso ]; then
+  PERSO=assets/perso
+  if [ -f "$PERSO/icone.svg" ]; then SVG="$PERSO/icone.svg"; fi
+  echo "Images personnelles incluses : ne distribuez pas cette copie."
+fi
 cargo run --locked -q --release -p evoli-icone -- "$SVG" "$ICON"
 cargo build --locked -q --release -p evoli $FEATURES
 DEST="$APP"
@@ -46,6 +53,12 @@ cat > "$APP/Contents/Info.plist" <<PLIST
   <key>NSHighResolutionCapable</key><true/>
 </dict></plist>
 PLIST
+if [ -n "$PERSO" ]; then
+  mkdir -p "$APP/Contents/Resources/compagnons"
+  for nom in voltali aquali phyllali pyroli noctali givrali mentali nymphali; do
+    if [ -f "$PERSO/$nom.png" ]; then cp "$PERSO/$nom.png" "$APP/Contents/Resources/compagnons/"; fi
+  done
+fi
 cp LICENSE.md NOTICE "$APP/Contents/Resources/"
 python3 scripts/licences.py > "$APP/Contents/Resources/LICENCES-TIERCES.txt"
 codesign --force -s - "$APP"

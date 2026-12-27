@@ -89,7 +89,10 @@ fn planches() {
                         continue;
                     }
                     if std::env::var_os("EVOLI_VERIFY_ART").is_some() {
-                        assert!(app.logo.as_ref().is_some_and(Option::is_some));
+                        assert!(app
+                            .portraits
+                            .get(&evolutions::Compagnon::Evoli)
+                            .is_some_and(Option::is_some));
                     }
                     let mut pixels = vec![0u8; w * h * 3];
                     for prim in ctx.tessellate(out.shapes, 1.) {

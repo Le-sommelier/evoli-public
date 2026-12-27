@@ -112,7 +112,7 @@ pub struct Evoli {
     pub message: Option<(String, f64)>,
     capture: Option<Capture>,
     /// Icône source (carré recadré) et sa version réduite à l'échelle exacte de l'écran.
-    logo: Option<Option<egui::TextureHandle>>,
+    portraits: std::collections::HashMap<evolutions::Compagnon, Option<egui::TextureHandle>>,
     resolution: u32,
 
     /// Polices et thème installés dans le contexte (sinon : au premier affichage).
@@ -243,44 +243,60 @@ impl Evoli {
             saisie: None,
             message: None,
             capture: None,
-            logo: None,
+            portraits: Default::default(),
             resolution: 0,
             theme_pret: false,
             defilement: None,
         }
     }
 
-    /// L'icône de l'app pour l'identité générale, un compagnon vectoriel pour chaque rubrique.
+    /// L'icône de l'app pour l'identité générale. Pour chaque rubrique, l'image personnelle si elle
+    /// existe, sinon le compagnon vectoriel. Les captures n'utilisent jamais les images personnelles.
     fn portrait(&mut self, ui: &mut egui::Ui, t: &Tokens, c: evolutions::Compagnon) {
-        if c != evolutions::Compagnon::Evoli {
-            c.portrait(ui, LOGO_PX, t);
-            return;
-        }
         let cote = (LOGO_PX * ui.ctx().pixels_per_point()).round().max(1.) as u32;
         if cote != self.resolution {
-            self.logo = None;
+            self.portraits.clear();
             self.resolution = cote;
         }
-        let tex = self.logo.get_or_insert_with(|| {
-            let i = icone_de_l_app()?;
-            let src = image::RgbaImage::from_raw(i.width, i.height, i.rgba)?;
-            let m = i.width * 100 / 1024;
-            let source = image::imageops::crop_imm(&src, m, m, i.width - 2 * m, i.height - 2 * m).to_image();
-            let petit = image::imageops::resize(&source, cote, cote, image::imageops::FilterType::Lanczos3);
+        let principal = c == evolutions::Compagnon::Evoli;
+        let capture = self.capture.is_some();
+        let tex = self.portraits.entry(c).or_insert_with(|| {
+            let source = if principal {
+                let i = icone_de_l_app()?;
+                let src = image::RgbaImage::from_raw(i.width, i.height, i.rgba)?;
+                let m = i.width * 100 / 1024;
+                image::imageops::crop_imm(&src, m, m, i.width - 2 * m, i.height - 2 * m).to_image()
+            } else if capture {
+                return None;
+            } else {
+                image::open(dossier_compagnons()?.join(c.fichier())).ok()?.into_rgba8()
+            };
+            // Les images qui ne sont pas carrées gardent leurs proportions.
+            let (l, h) = source.dimensions();
+            let grand = l.max(h);
+            let mut carre = image::RgbaImage::new(grand, grand);
+            image::imageops::overlay(&mut carre, &source, ((grand - l) / 2).into(), ((grand - h) / 2).into());
+            let petit = image::imageops::resize(&carre, cote, cote, image::imageops::FilterType::Lanczos3);
             let img = egui::ColorImage::from_rgba_unmultiplied([cote as usize, cote as usize], petit.as_raw());
-            Some(ui.ctx().load_texture("logo", img, egui::TextureOptions::LINEAR))
+            Some(ui.ctx().load_texture(c.nom(), img, egui::TextureOptions::LINEAR))
         });
-        if let Some(tex) = tex {
-            let (r, _) = ui.allocate_exact_size(vec2(LOGO_PX, LOGO_PX), Sense::hover());
-            ui.painter().image(
-                tex.id(),
-                r,
-                Rect::from_min_max(egui::Pos2::ZERO, egui::pos2(1., 1.)),
-                Color32::WHITE,
-            );
-        } else {
+        let Some(tex) = tex else {
             c.portrait(ui, LOGO_PX, t);
+            return;
+        };
+        let (r, rep) = ui.allocate_exact_size(vec2(LOGO_PX, LOGO_PX), Sense::hover());
+        let mut zone = r;
+        if !principal {
+            ui.painter().rect_filled(r, 12., theme::teinte(0xfaf5ed));
+            zone = r.shrink(2.);
         }
+        ui.painter().image(
+            tex.id(),
+            zone,
+            Rect::from_min_max(egui::Pos2::ZERO, egui::pos2(1., 1.)),
+            Color32::WHITE,
+        );
+        rep.on_hover_text(c.nom());
     }
 
     /// Enregistre le portefeuille (sauf en démo). En cas d'échec, l'erreur reste affichée.
@@ -762,6 +778,16 @@ fn aujourdhui() -> Date {
     let mois = (if mp < 10 { mp + 3 } else { mp - 9 }) as u32;
     let annee = (yoe + era * 400 + if mois <= 2 { 1 } else { 0 }) as i32;
     Date::ymd(annee, mois, jour)
+}
+
+/// Images personnelles : dans l'app construite, sinon `assets/perso` du dépôt en développement.
+fn dossier_compagnons() -> Option<PathBuf> {
+    let exe = std::env::current_exe().ok()?;
+    let parent = exe.parent()?;
+    ["../Resources/compagnons", "../../assets/perso"]
+        .into_iter()
+        .map(|d| parent.join(d))
+        .find(|d| d.is_dir())
 }
 
 /// Icône de la fenêtre et du Dock : `Contents/Resources/icone.png` quand l'app tourne depuis

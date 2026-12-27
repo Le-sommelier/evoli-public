@@ -35,6 +35,10 @@ fn melange(a: Color32, b: Color32, p: u32) -> Color32 {
     Color32::from_rgb(c(0), c(1), c(2))
 }
 impl Compagnon {
+    /// Image personnelle facultative, par exemple `mentali.png`.
+    pub fn fichier(self) -> String {
+        format!("{}.png", self.nom().to_lowercase().replace('é', "e"))
+    }
     pub fn nom(self) -> &'static str {
         match self {
             Evoli => "Évoli",

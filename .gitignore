@@ -1,6 +1,8 @@
 target/
 .DS_Store
 .env
+# Images personnelles des compagnons : jamais dans le dépôt
+assets/perso/
 # Bases personnelles et sauvegardes : jamais dans le dépôt
 data/
 *.db

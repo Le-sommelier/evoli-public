@@ -1064,49 +1064,6 @@ pub fn show(app: &mut Evoli, ui: &mut Ui, t: &Tokens) {
         _ => (),
     }
 }
-#[cfg(test)]
-mod tests {
-    use super::*;
-    #[test]
-    fn interets_et_epargne() {
-        assert_eq!(trajectoire(1000., 100., 0., 24), 3400.);
-        assert!((trajectoire(1000., 0., 10., 12) - 1100.).abs() < 0.001);
-        let pr = Profil {
-            volatilite: 0.,
-            epargne: 100.,
-            ..Default::default()
-        };
-        let v = distribution(250., &pr, pr.epargne);
-        assert_eq!(v[0], v[2]);
-        assert!((v[1] - trajectoire(250., 100., pr.rendement, pr.horizon * 12)).abs() < 0.001);
-    }
-    #[test]
-    fn pret_mensuel() {
-        let mut p = Pret {
-            nom: "A".into(),
-            capital: 12000.,
-            duree: 12,
-            taux: 0.,
-            debut: Date::ymd(2025, 1, 1),
-        };
-        assert_eq!(p.restant(Date::ymd(2025, 7, 1)), 6000.);
-        p.taux = 4.;
-        assert!(p.restant(Date::ymd(2025, 7, 1)) > 6000.);
-        assert_eq!(p.restant(Date::ymd(2026, 1, 1)), 0.);
-        assert_eq!(p.restant(Date::ymd(2024, 11, 1)), 0.);
-    }
-    #[test]
-    fn salaire_ajustable() {
-        let mut pr = Profil {
-            brut: 60000.,
-            ratio: 75.,
-            ..Default::default()
-        };
-        assert_eq!(pr.revenu(), 3750.);
-        pr.net = 3600.;
-        assert_eq!(pr.revenu(), 3600.);
-    }
-}
 
 #[test]
 fn projection_flux_en_fin_de_mois_et_percentiles() {
@@ -1186,4 +1143,48 @@ fn plans_actifs_et_derogation() {
     profil.suivre_plans = Some(false);
     profil.epargne = 0.;
     assert_eq!(mensuel(&profil, somme()), 0.);
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn interets_et_epargne() {
+        assert_eq!(trajectoire(1000., 100., 0., 24), 3400.);
+        assert!((trajectoire(1000., 0., 10., 12) - 1100.).abs() < 0.001);
+        let pr = Profil {
+            volatilite: 0.,
+            epargne: 100.,
+            ..Default::default()
+        };
+        let v = distribution(250., &pr, pr.epargne);
+        assert_eq!(v[0], v[2]);
+        assert!((v[1] - trajectoire(250., 100., pr.rendement, pr.horizon * 12)).abs() < 0.001);
+    }
+    #[test]
+    fn pret_mensuel() {
+        let mut p = Pret {
+            nom: "A".into(),
+            capital: 12000.,
+            duree: 12,
+            taux: 0.,
+            debut: Date::ymd(2025, 1, 1),
+        };
+        assert_eq!(p.restant(Date::ymd(2025, 7, 1)), 6000.);
+        p.taux = 4.;
+        assert!(p.restant(Date::ymd(2025, 7, 1)) > 6000.);
+        assert_eq!(p.restant(Date::ymd(2026, 1, 1)), 0.);
+        assert_eq!(p.restant(Date::ymd(2024, 11, 1)), 0.);
+    }
+    #[test]
+    fn salaire_ajustable() {
+        let mut pr = Profil {
+            brut: 60000.,
+            ratio: 75.,
+            ..Default::default()
+        };
+        assert_eq!(pr.revenu(), 3750.);
+        pr.net = 3600.;
+        assert_eq!(pr.revenu(), 3600.);
+    }
 }

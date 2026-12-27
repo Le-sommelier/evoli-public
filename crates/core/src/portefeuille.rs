@@ -506,6 +506,37 @@ pub fn valeur_quote_part(compte: &Compte, r: &Releve, d: Date) -> Cents {
     }
 }
 
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Default, serde::Serialize, serde::Deserialize)]
+pub enum Origine {
+    #[default]
+    Inconnue,
+    Programme,
+    Confirme,
+    /// Valorisation reconstituée, flux externes tirés du journal.
+    Reconstitue,
+    /// Valeur observée, flux déduit du journal.
+    Deduit,
+}
+
+impl Portefeuille {
+    pub fn complet(&self, d: Date) -> bool {
+        self.releves
+            .iter()
+            .any(|r| r.date > d.fin_mois_precedent() && r.date <= d)
+            && self.releves_manquants(d).is_empty()
+    }
+
+    pub fn reference(&self, fin: Date) -> Option<Date> {
+        let dates: std::collections::BTreeSet<_> = self
+            .releves
+            .iter()
+            .filter(|r| r.date <= fin)
+            .map(|r| Date::fin_de_mois(r.date.annee, r.date.mois))
+            .collect();
+        dates.into_iter().rev().find(|&d| self.complet(d))
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -708,36 +739,5 @@ mod tests {
             .push(Compte::new(3, "Prêt", "Famille", Nature::Creance, d(2025, 1, 1)));
         p.releves.push(Releve::new(1, d(2026, 2, 3), e(1), Cents::ZERO));
         assert_eq!(p.releves_manquants(d(2026, 2, 28)), vec![2]);
-    }
-}
-
-#[derive(Clone, Copy, PartialEq, Eq, Debug, Default, serde::Serialize, serde::Deserialize)]
-pub enum Origine {
-    #[default]
-    Inconnue,
-    Programme,
-    Confirme,
-    /// Valorisation reconstituée, flux externes tirés du journal.
-    Reconstitue,
-    /// Valeur observée, flux déduit du journal.
-    Deduit,
-}
-
-impl Portefeuille {
-    pub fn complet(&self, d: Date) -> bool {
-        self.releves
-            .iter()
-            .any(|r| r.date > d.fin_mois_precedent() && r.date <= d)
-            && self.releves_manquants(d).is_empty()
-    }
-
-    pub fn reference(&self, fin: Date) -> Option<Date> {
-        let dates: std::collections::BTreeSet<_> = self
-            .releves
-            .iter()
-            .filter(|r| r.date <= fin)
-            .map(|r| Date::fin_de_mois(r.date.annee, r.date.mois))
-            .collect();
-        dates.into_iter().rev().find(|&d| self.complet(d))
     }
 }

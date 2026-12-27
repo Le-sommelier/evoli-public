@@ -584,6 +584,30 @@ pub fn show(app: &mut Evoli, ui: &mut Ui, t: &Tokens) {
     }
 }
 
+#[test]
+fn trente_ans_dix_comptes() {
+    let mut p = Portefeuille::default();
+    let mut s = String::new();
+    let mut d = Date::fin_de_mois(1996, 1);
+    for id in 1..=10 {
+        p.comptes
+            .push(Compte::new(id, &format!("Livret {id}"), "Test", Nature::Livret, d));
+    }
+    for _ in 0..360 {
+        for id in 1..=10 {
+            s += &format!("{d};#{id};1234,56\n");
+        }
+        d = d.fin_mois_suivant();
+    }
+    let start = std::time::Instant::now();
+    let (q, n, _) = preparer(&p, &s, "", d).unwrap();
+    let mois = super::atelier::dates(&q, d);
+    eprintln!("Import et indexation de {n} relevés : {:?}", start.elapsed());
+    assert_eq!(mois.len(), 360);
+    assert_eq!(n, 3600);
+    assert_eq!(q.etat_au(mois[359]).total, Cents(1_234_560));
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -631,28 +655,4 @@ mod tests {
         assert!(positions(&p, &format!("{s}\n{s}"), FIN).is_err());
         assert!(p.releves.is_empty());
     }
-}
-
-#[test]
-fn trente_ans_dix_comptes() {
-    let mut p = Portefeuille::default();
-    let mut s = String::new();
-    let mut d = Date::fin_de_mois(1996, 1);
-    for id in 1..=10 {
-        p.comptes
-            .push(Compte::new(id, &format!("Livret {id}"), "Test", Nature::Livret, d));
-    }
-    for _ in 0..360 {
-        for id in 1..=10 {
-            s += &format!("{d};#{id};1234,56\n");
-        }
-        d = d.fin_mois_suivant();
-    }
-    let start = std::time::Instant::now();
-    let (q, n, _) = preparer(&p, &s, "", d).unwrap();
-    let mois = super::atelier::dates(&q, d);
-    eprintln!("Import et indexation de {n} relevés : {:?}", start.elapsed());
-    assert_eq!(mois.len(), 360);
-    assert_eq!(n, 3600);
-    assert_eq!(q.etat_au(mois[359]).total, Cents(1_234_560));
 }

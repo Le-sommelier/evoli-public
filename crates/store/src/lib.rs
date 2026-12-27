@@ -388,100 +388,6 @@ impl Store {
     }
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    fn dossier_temp(nom: &str) -> PathBuf {
-        let d = std::env::temp_dir().join(format!("evoli-test-{nom}-{}", std::process::id()));
-        let _ = std::fs::remove_dir_all(&d);
-        d
-    }
-
-    fn exemple() -> Portefeuille {
-        let mut p = Portefeuille::default();
-        let mut np = Compte::new(1, "Maison", "Démembrement", Nature::NuePropriete, Date::ymd(2020, 1, 1));
-        np.quote_part = 5_000;
-        np.usufruitiers = vec![Date::ymd(1950, 3, 1), Date::ymd(1956, 9, 20)];
-        np.note = "note « accentuée »".into();
-        let mut av = Compte::new(
-            2,
-            "Assurance vie",
-            "Assureur",
-            Nature::AssuranceVie,
-            Date::ymd(2021, 5, 2),
-        );
-        av.versement_programme = Cents(20_000);
-        av.clos_le = Some(Date::ymd(2026, 1, 31));
-        p.comptes = vec![np, av];
-        let mut r = Releve::new(1, Date::ymd(2025, 12, 31), Cents(40_000_000), Cents::ZERO);
-        r.valeur_forcee = Some(Cents(12));
-        p.releves.push(r);
-        let mut r = Releve::new(2, Date::ymd(2025, 12, 31), Cents(123_456), Cents(-500));
-        r.fonds_euros = Some(Cents(100));
-        p.releves.push(r);
-        p.locatif.push(Locatif {
-            compte: 1,
-            annee: 2025,
-            loyers: Cents(1),
-            charges: Cents(2),
-        });
-        p
-    }
-
-    fn trie(mut p: Portefeuille) -> Portefeuille {
-        p.releves.sort_by_key(|r| (r.compte, r.date));
-        p
-    }
-
-    #[test]
-    fn aller_retour_complet() {
-        let d = dossier_temp("aller-retour");
-        let p = exemple();
-        Store::ouvrir(&d).unwrap().sauver(&p).unwrap();
-        let q = Store::ouvrir(&d).unwrap().charger().unwrap();
-        assert_eq!(trie(q), trie(p));
-        let _ = std::fs::remove_dir_all(&d);
-    }
-
-    #[test]
-    fn sauver_remplace_tout() {
-        let d = dossier_temp("remplace");
-        let mut s = Store::ouvrir(&d).unwrap();
-        s.sauver(&exemple()).unwrap();
-        s.sauver(&Portefeuille::default()).unwrap();
-        assert_eq!(s.charger().unwrap(), Portefeuille::default());
-        let _ = std::fs::remove_dir_all(&d);
-    }
-
-    #[test]
-    fn sauvegardes_tournantes() {
-        let d = dossier_temp("sauvegardes");
-        assert!(coffre::preparer(&d, &coffre::Cle([8; 32]), Some(("x", 3)))
-            .unwrap()
-            .is_none());
-        Store::ouvrir(&d).unwrap().sauver(&exemple()).unwrap();
-        for i in 0..5 {
-            coffre::preparer(&d, &coffre::Cle([8; 32]), Some((&format!("2026-12-0{i}_10-00-00"), 3))).unwrap();
-        }
-        let mut noms: Vec<String> = std::fs::read_dir(d.join(DOSSIER_SAUVEGARDES))
-            .unwrap()
-            .map(|e| e.unwrap().file_name().into_string().unwrap())
-            .collect();
-        noms.sort();
-        assert_eq!(noms.len(), 3);
-        assert_eq!(noms[0], "patrimoine_2026-12-02_10-00-00.db");
-        let _ = std::fs::remove_dir_all(&d);
-    }
-
-    #[test]
-    fn codes_de_nature_stables() {
-        for n in Nature::TOUTES {
-            assert_eq!(nature_depuis(nature_code(n)), Some(n));
-        }
-    }
-}
-
 impl Store {
     pub fn archive(&self, chemin: &Path) -> Resultat<()> {
         if chemin.exists() {
@@ -610,5 +516,99 @@ mod tests_coffre {
             assert_eq!(v.lire("profil").unwrap().unwrap(), "avant");
         }
         fs::remove_dir_all(dir).unwrap();
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn dossier_temp(nom: &str) -> PathBuf {
+        let d = std::env::temp_dir().join(format!("evoli-test-{nom}-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        d
+    }
+
+    fn exemple() -> Portefeuille {
+        let mut p = Portefeuille::default();
+        let mut np = Compte::new(1, "Maison", "Démembrement", Nature::NuePropriete, Date::ymd(2020, 1, 1));
+        np.quote_part = 5_000;
+        np.usufruitiers = vec![Date::ymd(1950, 3, 1), Date::ymd(1956, 9, 20)];
+        np.note = "note « accentuée »".into();
+        let mut av = Compte::new(
+            2,
+            "Assurance vie",
+            "Assureur",
+            Nature::AssuranceVie,
+            Date::ymd(2021, 5, 2),
+        );
+        av.versement_programme = Cents(20_000);
+        av.clos_le = Some(Date::ymd(2026, 1, 31));
+        p.comptes = vec![np, av];
+        let mut r = Releve::new(1, Date::ymd(2025, 12, 31), Cents(40_000_000), Cents::ZERO);
+        r.valeur_forcee = Some(Cents(12));
+        p.releves.push(r);
+        let mut r = Releve::new(2, Date::ymd(2025, 12, 31), Cents(123_456), Cents(-500));
+        r.fonds_euros = Some(Cents(100));
+        p.releves.push(r);
+        p.locatif.push(Locatif {
+            compte: 1,
+            annee: 2025,
+            loyers: Cents(1),
+            charges: Cents(2),
+        });
+        p
+    }
+
+    fn trie(mut p: Portefeuille) -> Portefeuille {
+        p.releves.sort_by_key(|r| (r.compte, r.date));
+        p
+    }
+
+    #[test]
+    fn aller_retour_complet() {
+        let d = dossier_temp("aller-retour");
+        let p = exemple();
+        Store::ouvrir(&d).unwrap().sauver(&p).unwrap();
+        let q = Store::ouvrir(&d).unwrap().charger().unwrap();
+        assert_eq!(trie(q), trie(p));
+        let _ = std::fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn sauver_remplace_tout() {
+        let d = dossier_temp("remplace");
+        let mut s = Store::ouvrir(&d).unwrap();
+        s.sauver(&exemple()).unwrap();
+        s.sauver(&Portefeuille::default()).unwrap();
+        assert_eq!(s.charger().unwrap(), Portefeuille::default());
+        let _ = std::fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn sauvegardes_tournantes() {
+        let d = dossier_temp("sauvegardes");
+        assert!(coffre::preparer(&d, &coffre::Cle([8; 32]), Some(("x", 3)))
+            .unwrap()
+            .is_none());
+        Store::ouvrir(&d).unwrap().sauver(&exemple()).unwrap();
+        for i in 0..5 {
+            coffre::preparer(&d, &coffre::Cle([8; 32]), Some((&format!("2026-12-0{i}_10-00-00"), 3))).unwrap();
+        }
+        let mut noms: Vec<String> = std::fs::read_dir(d.join(DOSSIER_SAUVEGARDES))
+            .unwrap()
+            .map(|e| e.unwrap().file_name().into_string().unwrap())
+            .collect();
+        noms.sort();
+        assert_eq!(noms.len(), 3);
+        assert_eq!(noms[0], "patrimoine_2026-12-02_10-00-00.db");
+        let _ = std::fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn codes_de_nature_stables() {
+        for n in Nature::TOUTES {
+            assert_eq!(nature_depuis(nature_code(n)), Some(n));
+        }
     }
 }
